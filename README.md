@@ -3,19 +3,19 @@ author:   Yannik Höll
 
 email:    labruzzler@gmail.com
 
-version:  0.0.2
+version:  0.1.0
 
 language: en
 
 narrator: US English Female
 
-script: http://cdnjs.cloudflare.com/ajax/libs/raphael/2.1.0/raphael-min.js
-        https://cdn.jsdelivr.net/gh/LiaTemplates/KekuleJS/kekule/three.js
-        https://cdn.jsdelivr.net/gh/LiaTemplates/KekuleJS/kekule/kekule.min.js
+script: https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
+        https://cdn.jsdelivr.net/npm/kekule@1.0.4/dist/kekule.min.js
 
-link:   https://cdn.jsdelivr.net/gh/LiaTemplates/KekuleJS/kekule/themes/default/kekule.css
+link:   https://cdn.jsdelivr.net/npm/kekule@1.0.4/dist/themes/default/kekule.css
 
-
+attribute: [Kekule.js](https://partridgejiang.github.io/Kekule.js/)
+           by Chen Jiang is licensed under [MIT](https://github.com/partridgejiang/Kekule.js/blob/master/LICENSE)
 
 @Kekule.molecule2d: @Kekule._load2d(@uid,cml,@0)
 
@@ -25,12 +25,8 @@ link:   https://cdn.jsdelivr.net/gh/LiaTemplates/KekuleJS/kekule/themes/default/
 
 @Kekule._load2d
 <script>
-let rem = document.getElementsByClassName("deleteme")
-
-for( let i=0; i< rem.length; i++ )
-  rem[i].innerHTML = ""
-
 const div = document.getElementById("molecule_parent1_@0");
+div.innerHTML = "";
 
 const rawData = `@2`;
 const mol = Kekule.IO.loadFormatData(rawData, '@1');
@@ -43,7 +39,7 @@ div.appendChild(viewer.getElement());
 "LIA: stop"
 </script>
 
-<div style="text-align: center" id="molecule_parent1_@0" class="deleteme"></div>
+<div style="text-align: center" id="molecule_parent1_@0"></div>
 @end
 
 
@@ -55,12 +51,8 @@ div.appendChild(viewer.getElement());
 
 @Kekule._load3d
 <script>
-let rem = document.getElementsByClassName("deleteme")
-
-for( let i=0; i< rem.length; i++ )
-  rem[i].innerHTML = "";
-
 const div = document.getElementById("molecule_parent2_@0");
+div.innerHTML = "";
 
 const rawData = `@2`;
 let mol = Kekule.IO.loadFormatData(rawData, '@1');
@@ -77,35 +69,27 @@ viewer.setEnableToolbar(true);
 "LIA: stop"
 </script>
 
-<div data-widget="Kekule.ChemWidget.Viewer" style="width: 100%; height: 550px;" id="molecule_parent2_@0" class="deleteme"></div>
+<div style="width: 100%; height: 550px;" id="molecule_parent2_@0"></div>
 @end
 
 @Kekule.periodicTable: @_periodicTable_(@0, @uid)
 
 @_periodicTable_
-<div style="text-align: center" id="periodic_table_@1" class="deleteme"></div>
+<div style="text-align: center" id="periodic_table_@1"></div>
 
 <script>
 
-let rem = document.getElementsByClassName("deleteme")
-
-for( let i=0; i< rem.length; i++ )
-  rem[i].innerHTML = "";
-
 const div = document.getElementById("periodic_table_@1");
+div.innerHTML = "";
 
 const periodic_table = new Kekule.ChemWidget.PeriodicTable(document);
 
-if("@0" !== "large")
-  periodic_table.useMiniMode = true;
-else
-  periodic_table.useMiniMode = false;
-
-periodic_table.setEnableSelect(true)
+periodic_table.setUseMiniMode("@0" !== "large")
+  .setEnableSelect(true)
   .setDisplayedComponents(['symbol', 'name', 'atomicNumber'])
   .appendToElem(div);
 
-console.log("plotting: ", `@0`)
+"LIA: stop"
 </script>
 @end
 
@@ -116,7 +100,6 @@ console.log("plotting: ", `@0`)
 <div id="structureContainer_@0"></div>
 
 <script>
-// Load the XYZ file from a URL
 Kekule.IO.loadUrlData('@1', (mol, success) => {
 if (!success) {
   document.getElementById("structureContainer_@0").innerHTML = 'Failed to load @1';
@@ -131,8 +114,7 @@ viewer.setEnableToolbar(true);
 viewer.setRenderType(Kekule.Render.RendererType.R3D);
 });
 
-console.log("loading file", Kekule)
-
+"LIA: stop"
 </script>
 
 @end
@@ -412,4 +394,4 @@ Picture 1
   4  6  1  0  0  0  0
 M  END
 ```
-@Kekule.eval3d(mol)
+@Kekule.eval3d(mol)
