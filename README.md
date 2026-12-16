@@ -3,140 +3,143 @@ author:   Yannik Höll
 
 email:    labruzzler@gmail.com
 
-version:  0.1.0
+version:  0.2.0
 
 language: en
 
 narrator: US English Female
 
+comment:  Show chemical structures in 2D and 3D, draw them in an editor and check them in quizzes, with Kekule.js and OpenBabel.
+
 script: https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
         https://cdn.jsdelivr.net/npm/kekule@1.0.4/dist/kekule.min.js
+        kekule-lia.js
 
 link:   https://cdn.jsdelivr.net/npm/kekule@1.0.4/dist/themes/default/kekule.css
 
 attribute: [Kekule.js](https://partridgejiang.github.io/Kekule.js/)
-           by Chen Jiang is licensed under [MIT](https://github.com/partridgejiang/Kekule.js/blob/master/LICENSE)
+           by Chen Jiang is licensed under [MIT](https://github.com/partridgejiang/Kekule.js/blob/master/LICENSE),
+           [Open Babel](https://openbabel.org) (loaded on demand by Kekule.js)
+           is licensed under [GPL-2.0](https://github.com/openbabel/openbabel/blob/master/COPYING)
 
-@Kekule.molecule2d: @Kekule._load2d(@uid,cml,@0)
+@Kekule.molecule2d: @Kekule._data(@uid,2D,cml,```@0```)
 
-@Kekule.load2d: @Kekule._load2d(@uid,@0,@1)
+@Kekule.molecule3d: @Kekule._data(@uid,3D,cml,```@0```)
 
-@Kekule.eval2d: @Kekule._load2d(@uid,@0,`@input`)
+@Kekule.load2d: @Kekule._data(@uid,2D,@0,```@1```)
 
-@Kekule._load2d
+@Kekule.load3d: @Kekule._data(@uid,3D,@0,```@1```)
+
+@Kekule.load: @Kekule._data(@uid,3D,url,```@0```)
+
+@Kekule.load.2d: @Kekule._data(@uid,2D,url,```@0```)
+
+@Kekule.eval2d: @Kekule._view(@uid,2D,@0,'@'input')
+
+@Kekule.eval3d: @Kekule._view(@uid,3D,@0,'@'input')
+
+@Kekule._data: @Kekule._view(@0,@1,@2,```'@'3'```)
+
+@Kekule._view
 <script>
-const div = document.getElementById("molecule_parent1_@0");
-div.innerHTML = "";
-
-const rawData = `@2`;
-const mol = Kekule.IO.loadFormatData(rawData, '@1');
-var viewer = new Kekule.ChemWidget.Viewer2D(document, mol);
-
-viewer.removeClassName(Kekule.Widget.HtmlClassNames.NORMAL_BACKGROUND);
-
-div.appendChild(viewer.getElement());
-
-"LIA: stop"
+(function run() {
+  if (!window.KekuleLia) return setTimeout(run, 100) // header scripts may still be loading
+  KekuleLia.view('kekule_@0', '@1', '@2', @3)
+    .then(() => send.lia('LIA: stop'))
+    .catch(e => send.lia('Kekule: ' + (e.message || e), false))
+})()
+"LIA: wait"
 </script>
 
-<div style="text-align: center" id="molecule_parent1_@0"></div>
+<div id="kekule_@0" role="figure" aria-label="@1 structure viewer"></div>
 @end
 
+@Kekule.editor: @Kekule._editor(@uid)
 
-@Kekule.molecule3d: @Kekule._load3d(@uid,cml,@0)
-
-@Kekule.eval3d: @Kekule._load3d(@uid,@0,`@input`)
-
-@Kekule.load3d: @Kekule._load3d(@uid,@0,@1)
-
-@Kekule._load3d
+@Kekule._editor
+<div id="kekule_@0" role="figure" aria-label="structure editor"></div>
 <script>
-const div = document.getElementById("molecule_parent2_@0");
-div.innerHTML = "";
-
-const rawData = `@2`;
-let mol = Kekule.IO.loadFormatData(rawData, '@1');
-
-var viewer = new Kekule.ChemWidget.Viewer(div);
-
-viewer.setChemObj(mol);
-viewer.setZoom(1.5);
-
-viewer.setRenderType(Kekule.Render.RendererType.R3D);
-viewer.setAutofit(true);
-viewer.setEnableToolbar(true);
-
-"LIA: stop"
-</script>
-
-<div style="width: 100%; height: 550px;" id="molecule_parent2_@0"></div>
-@end
-
-@Kekule.periodicTable: @_periodicTable_(@0, @uid)
-
-@_periodicTable_
-<div style="text-align: center" id="periodic_table_@1"></div>
-
-<script>
-
-const div = document.getElementById("periodic_table_@1");
-div.innerHTML = "";
-
-const periodic_table = new Kekule.ChemWidget.PeriodicTable(document);
-
-periodic_table.setUseMiniMode("@0" !== "large")
-  .setEnableSelect(true)
-  .setDisplayedComponents(['symbol', 'name', 'atomicNumber'])
-  .appendToElem(div);
-
+(function run() {
+  if (!window.KekuleLia) return setTimeout(run, 100)
+  KekuleLia.editor('kekule_@0')
+})()
 "LIA: stop"
 </script>
 @end
 
+@Kekule.quiz: @Kekule._quiz(@uid,```@0```)
 
-@Kekule.load: @Kekule.load_(@uid,@0)
-
-@Kekule.load_
-<div id="structureContainer_@0"></div>
-
+@Kekule._quiz
+<div id="kekule_@0" role="figure" aria-label="structure editor"></div>
 <script>
-Kekule.IO.loadUrlData('@1', (mol, success) => {
-if (!success) {
-  document.getElementById("structureContainer_@0").innerHTML = 'Failed to load @1';
-  return;
-}
-
-var viewer = new Kekule.ChemWidget.Viewer(document);
-viewer.setDimension('100%', '60vh');
-viewer.appendToElem(document.getElementById('structureContainer_@0')).setChemObj(mol);  
-viewer.setAutofit(true);
-viewer.setEnableToolbar(true);
-viewer.setRenderType(Kekule.Render.RendererType.R3D);
-});
-
+(function run() {
+  if (!window.KekuleLia) return setTimeout(run, 100)
+  KekuleLia.editor('kekule_@0', true)
+})()
 "LIA: stop"
 </script>
 
+[[!]]
+<script>KekuleLia.check('kekule_@0', '@'1')</script>
+@end
+
+@Kekule.periodicTable: @Kekule._periodicTable(@uid,@0)
+
+@Kekule._periodicTable
+<div style="text-align: center" id="kekule_@0"></div>
+
+<script>
+(function run() {
+  if (!window.KekuleLia) return setTimeout(run, 100)
+  new Kekule.ChemWidget.PeriodicTable(document)
+    .setUseMiniMode("@1" !== "large")
+    .setEnableSelect(true)
+    .setDisplayedComponents(['symbol', 'name', 'atomicNumber'])
+    .appendToElem(document.getElementById("kekule_@0"))
+})()
+"LIA: stop"
+</script>
 @end
 
 -->
 
-# Kekelu JS
+# Kekule.js - Template
 
-Implementation of the the JS library KekuleJS which provides tool for rendering
-molecules and much more chemical notation.
+This template draws chemical structures in 2D and 3D, offers a structure
+editor and checks drawn structures in quizzes. It uses
+[Kekule.js](https://partridgejiang.github.io/Kekule.js/) and, only when needed,
+its [Open Babel](https://openbabel.org) extension.
 
-[KekuleJS Source](https://github.com/partridgejiang/Kekule.js/tree/master) <br>
+Import it via (pinned / latest):
+
+`import: https://raw.githubusercontent.com/LiaTemplates/KekuleJS/0.2.0/README.md`
+
+`import: https://raw.githubusercontent.com/LiaTemplates/KekuleJS/master/README.md`
+
+[KekuleJS Source](https://github.com/partridgejiang/Kekule.js) <br>
 [LiaScript Page](https://liascript.github.io/course/?https://raw.githubusercontent.com/liaTemplates/KekuleJS/master/README.md#1)
+
+## Formats
+
+Kekule.js reads the following formats by itself:
+
+| Format | Name |
+| ------ | ---- |
+| `cml`  | Chemical Markup Language |
+| `mol`, `mol3k` | MDL Molfile V2000 / V3000 |
+| `sd`   | MDL SD file |
+| `rxn`, `rxn3k` | MDL reaction file |
+| `Kekule-JSON`, `Kekule-XML` | Kekule's own formats |
+
+For every other format, such as `smi` (SMILES), `xyz`, `pdb`, `cif` or `mol2`,
+the template loads Open Babel (about 8 MB) the first time it is needed. Open
+Babel also creates missing coordinates: a SMILES string gets a 2D layout or a
+3D geometry, a 2D structure shown in 3D gets a real 3D geometry with hydrogens.
 
 # `@Kekule.molecule2d`
 
-Put the cml representation of the molecule you want to render into markdown
-quotes and put the macro `@Kekule.molecule2d` on the first line of the markdown
-block.
-
-<p style="color: red">You have to be carful that your cml code does not contain any
-`@`-Symbols or the macro will not work. (Sometimes these symbols are in the meta info.)</p>
+Put the CML representation of the molecule into a code block and add the macro
+`@Kekule.molecule2d` to the first line of the block.
 
 ``` xml
 <cml xmlns="http://www.xml-cml.org/schema">
@@ -159,7 +162,7 @@ block.
 </cml>
 ```
 
-The code above gets interpreted as this molecule:
+The code above gets rendered as this molecule:
 
 ``` xml @Kekule.molecule2d
 <cml xmlns="http://www.xml-cml.org/schema">
@@ -184,12 +187,10 @@ The code above gets interpreted as this molecule:
 
 # `@Kekule.molecule3d`
 
-Put the cml representation of the molecule you want to render into markdown
-quotes and put the macro `@Kekule.molecule3d` on the first line of the markdown
-block.
-
-<p style="color: red">You have to be carful that your cml code does not contain any
-`@`-Symbols or the macro will not work. (Sometimes these symbols are in the meta info.)</p>
+The same for 3D: put the CML into a code block with `@Kekule.molecule3d` in its
+first line. This CML has 2D coordinates only, so Open Babel computes a 3D
+geometry with hydrogens. Drag to rotate, scroll to zoom, the toolbar switches
+between ball-and-stick, sticks and space-filling.
 
 ``` xml
 <cml xmlns="http://www.xml-cml.org/schema">
@@ -252,9 +253,9 @@ block.
 </cml>
 ```
 
-The code above gets interpreted as this molecule:
+The code above gets rendered as this molecule:
 
-``` @Kekule.molecule3d
+``` xml @Kekule.molecule3d
 <cml xmlns="http://www.xml-cml.org/schema">
   <molecule id="m1">
     <atomArray>
@@ -315,33 +316,26 @@ The code above gets interpreted as this molecule:
 </cml>
 ```
 
-# `@Kekule.periodicTable`
-This macro adds a periodic table to the current liaScript page.
+# `@Kekule.load2d` / `@Kekule.load3d`
 
-The first argument of the macro can be used for making the table large.
-Simply type large into the brackets after the macro.
-It is not recommended to put more than one table on the same page.
+Both macros take the format as first parameter. The structure is either the
+second parameter, as in `` @Kekule.load2d(smi,`CCO`) ``, or a code block that
+has the macro in its first line, as in ```` ``` text @Kekule.load3d(mol) ````.
 
-## `@Kekule.periodicTable - small`
+Wrap a parameter in backticks if it contains a comma or a parenthesis, as most
+SMILES do.
 
-@Kekule.periodicTable
+## SMILES
 
-## `@Kekule.periodicTable(large) - large`
+`` @Kekule.load2d(smi,`CC(=O)Oc1ccccc1C(=O)O`) ``
 
-@Kekule.periodicTable(large)
+@Kekule.load2d(smi,`CC(=O)Oc1ccccc1C(=O)O`)
 
-## Loading Files with `@Kekule.load`
+`` @Kekule.load3d(smi,`CC(=O)Oc1ccccc1C(=O)O`) ``
 
-LiaScript has a special syntax for urls, if you want to pass a URL that should be also a link in ordinary Markdown, simply add an `@` in front of the link:
+@Kekule.load3d(smi,`CC(=O)Oc1ccccc1C(=O)O`)
 
-`@[Kekule.load](/data/example.mol)`
-
----
-
-@[Kekule.load](data/example.mol)
-
-
-## Loading Files with `@Kekule.load3d`
+## Molfile
 
 ``` text @Kekule.load3d(mol)
 Picture 1                                                                       
@@ -369,6 +363,18 @@ Picture 1
 M  END
 ```
 
+# `@Kekule.eval2d` / `@Kekule.eval3d`
+
+These macros make a code block editable: change the code and press the run
+button to render it again. The parameter is the format.
+
+``` text
+CC(=O)Oc1ccccc1C(=O)O
+```
+@Kekule.eval2d(smi)
+
+---
+
 ``` text
 Picture 1                                                                       
   PPPPPPPP          3D                              
@@ -394,4 +400,131 @@ Picture 1
   4  6  1  0  0  0  0
 M  END
 ```
-@Kekule.eval3d(mol)
+@Kekule.eval3d(mol)
+
+# Loading Files with `@Kekule.load`
+
+LiaScript has a special syntax for URLs: put an `@` in front of a Markdown link
+to pass the URL to a macro. The format comes from the file extension.
+
+`@[Kekule.load](data/example.xyz)`
+
+@[Kekule.load](data/example.xyz)
+
+## `@Kekule.load.2d`
+
+`@Kekule.load.2d` shows the file as a 2D drawing:
+
+`@[Kekule.load.2d](data/example.mol)`
+
+@[Kekule.load.2d](data/example.mol)
+
+# `@Kekule.editor`
+
+`@Kekule.editor` adds a structure editor. Learners can draw molecules, load
+and save files in many formats and look at the result in 3D.
+
+@Kekule.editor
+
+# `@Kekule.quiz`
+
+`@Kekule.quiz(SMILES)` asks learners to draw a structure and checks it against
+the SMILES of the solution. The structures are compared by their canonical
+SMILES, so the drawing direction and the position on the canvas do not matter.
+Stereo information (wedges, `@`, `/`, `\`) is not compared.
+
+`@Kekule.quiz(CCO)`
+
+Draw ethanol:
+
+@Kekule.quiz(CCO)
+
+# `@Kekule.periodicTable`
+
+This macro adds a periodic table to the current slide. Pass `large` to show the
+names of the elements, too.
+
+## `@Kekule.periodicTable`
+
+@Kekule.periodicTable
+
+## `@Kekule.periodicTable(large)`
+
+@Kekule.periodicTable(large)
+
+# Implementation
+
+All macros call `KekuleLia.view`, `KekuleLia.editor` or `KekuleLia.check`,
+which are defined in [kekule-lia.js](kekule-lia.js). Data is passed in triple
+backticks and escaped with `@'3`, so it may contain quotes, backticks, commas,
+parentheses and backslashes. Only the name of a defined macro, such as
+`@Kekule.load`, inside the data would be expanded.
+
+``` html
+script: https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
+        https://cdn.jsdelivr.net/npm/kekule@1.0.4/dist/kekule.min.js
+        kekule-lia.js
+
+link:   https://cdn.jsdelivr.net/npm/kekule@1.0.4/dist/themes/default/kekule.css
+
+@Kekule.molecule2d: @Kekule._data(@uid,2D,cml,```@0```)
+
+@Kekule.molecule3d: @Kekule._data(@uid,3D,cml,```@0```)
+
+@Kekule.load2d: @Kekule._data(@uid,2D,@0,```@1```)
+
+@Kekule.load3d: @Kekule._data(@uid,3D,@0,```@1```)
+
+@Kekule.load: @Kekule._data(@uid,3D,url,```@0```)
+
+@Kekule.load.2d: @Kekule._data(@uid,2D,url,```@0```)
+
+@Kekule.eval2d: @Kekule._view(@uid,2D,@0,'@'input')
+
+@Kekule.eval3d: @Kekule._view(@uid,3D,@0,'@'input')
+
+@Kekule._data: @Kekule._view(@0,@1,@2,```'@'3'```)
+
+@Kekule._view
+<script>
+(function run() {
+  if (!window.KekuleLia) return setTimeout(run, 100) // header scripts may still be loading
+  KekuleLia.view('kekule_@0', '@1', '@2', @3)
+    .then(() => send.lia('LIA: stop'))
+    .catch(e => send.lia('Kekule: ' + (e.message || e), false))
+})()
+"LIA: wait"
+</script>
+
+<div id="kekule_@0" role="figure" aria-label="@1 structure viewer"></div>
+@end
+
+@Kekule.editor: @Kekule._editor(@uid)
+
+@Kekule._editor
+<div id="kekule_@0" role="figure" aria-label="structure editor"></div>
+<script>
+(function run() {
+  if (!window.KekuleLia) return setTimeout(run, 100)
+  KekuleLia.editor('kekule_@0')
+})()
+"LIA: stop"
+</script>
+@end
+
+@Kekule.quiz: @Kekule._quiz(@uid,```@0```)
+
+@Kekule._quiz
+<div id="kekule_@0" role="figure" aria-label="structure editor"></div>
+<script>
+(function run() {
+  if (!window.KekuleLia) return setTimeout(run, 100)
+  KekuleLia.editor('kekule_@0', true)
+})()
+"LIA: stop"
+</script>
+
+[[!]]
+<script>KekuleLia.check('kekule_@0', '@'1')</script>
+@end
+```
