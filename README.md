@@ -3,7 +3,7 @@ author:   Yannik Höll
 
 email:    labruzzler@gmail.com
 
-version:  0.2.0
+version:  0.2.1
 
 language: en
 
@@ -44,9 +44,22 @@ attribute: [Kekule.js](https://partridgejiang.github.io/Kekule.js/)
 <script>
 (function run() {
   if (!window.KekuleLia) return setTimeout(run, 100) // header scripts may still be loading
+  const box = document.getElementById('kekule_@0')
+  if (box && box.getAttribute('role') === 'alert') { // remove the error of the last run
+    box.textContent = ''
+    box.setAttribute('role', 'figure')
+  }
   KekuleLia.view('kekule_@0', '@1', '@2', @3)
     .then(() => send.lia('LIA: stop'))
-    .catch(e => send.lia('Kekule: ' + (e.message || e), false))
+    .catch(e => {
+      // the macro runs as a standalone script and below code blocks, where send.lia
+      // takes its arguments in a different order, so show the error in its own element
+      const box = document.getElementById('kekule_@0')
+      delete box.kekule
+      box.textContent = 'Kekule: ' + (e.message || e)
+      box.setAttribute('role', 'alert')
+      send.lia('LIA: stop')
+    })
 })()
 "LIA: wait"
 </script>
@@ -112,7 +125,7 @@ its [Open Babel](https://openbabel.org) extension.
 
 Import it via (pinned / latest):
 
-`import: https://raw.githubusercontent.com/LiaTemplates/KekuleJS/0.2.0/README.md`
+`import: https://raw.githubusercontent.com/LiaTemplates/KekuleJS/0.2.1/README.md`
 
 `import: https://raw.githubusercontent.com/LiaTemplates/KekuleJS/master/README.md`
 
@@ -489,9 +502,22 @@ link:   https://cdn.jsdelivr.net/npm/kekule@1.0.4/dist/themes/default/kekule.css
 <script>
 (function run() {
   if (!window.KekuleLia) return setTimeout(run, 100) // header scripts may still be loading
+  const box = document.getElementById('kekule_@0')
+  if (box && box.getAttribute('role') === 'alert') { // remove the error of the last run
+    box.textContent = ''
+    box.setAttribute('role', 'figure')
+  }
   KekuleLia.view('kekule_@0', '@1', '@2', @3)
     .then(() => send.lia('LIA: stop'))
-    .catch(e => send.lia('Kekule: ' + (e.message || e), false))
+    .catch(e => {
+      // the macro runs as a standalone script and below code blocks, where send.lia
+      // takes its arguments in a different order, so show the error in its own element
+      const box = document.getElementById('kekule_@0')
+      delete box.kekule
+      box.textContent = 'Kekule: ' + (e.message || e)
+      box.setAttribute('role', 'alert')
+      send.lia('LIA: stop')
+    })
 })()
 "LIA: wait"
 </script>
